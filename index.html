@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Last Combat: Z Shooter 3D</title>
+  <script src="https://telegram.org"></script>
+  <script src="https://cloudflare.com"></script>
+  <script src='whephiwums.com' data-zone='10380076' data-sdk='show_10380076'></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body { overflow: hidden; background: #0f172a; font-family: 'Segoe UI', Roboto, sans-serif; color: #fff; }
+    #game-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 1; }
+    .top-bar { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+    .bal-box { flex: 1; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(10px); border-radius: 12px; padding: 8px 10px; pointer-events: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+    .box-coin { border: 1.5px solid #facc15; }
+    .box-cash { border: 1.5px solid #22c55e; text-align: right; }
+    .box-label { font-size: 10px; text-transform: uppercase; color: #94a3b8; font-weight: 700; }
+    .box-val-coin { font-size: 15px; font-weight: 800; color: #facc15; margin-top: 2px; }
+    .box-val-cash { font-size: 15px; font-weight: 800; color: #22c55e; margin-top: 2px; }
+    .box-sub { font-size: 10px; color: #cbd5e1; margin-top: 2px; }
+    .lvl-strip { position: fixed; top: 82px; left: 50%; transform: translateX(-50%); width: 175px; z-index: 10; text-align: center; pointer-events: none; }
+    .lvl-text { font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 2px 5px #000; margin-bottom: 4px; }
+    .bar-bg { width: 100%; height: 9px; background: rgba(0,0,0,0.7); border-radius: 10px; border: 1px solid #38bdf8; overflow: hidden; }
+    .bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width 0.2s; }
+    .hud-left-btn { position: fixed; top: 82px; left: 10px; z-index: 10; pointer-events: auto; }
+    .hud-right-btn { position: fixed; top: 82px; right: 10px; z-index: 10; pointer-events: auto; }
+    .mini-btn { border: none; border-radius: 8px; padding: 6px 9px; font-size: 10px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.45); }
+    .btn-upgrade { background: linear-gradient(135deg, #eab308, #f59e0b); color: #0f172a; }
+    .btn-withdraw { background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; }
+    .drag-hint { position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%); z-index: 8; font-size: 12px; font-weight: 800; color: #facc15; text-shadow: 0 2px 6px #000; pointer-events: none; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.9); z-index: 50; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { width: 100%; max-width: 350px; background: #1e293b; border: 2px solid #38bdf8; border-radius: 16px; padding: 18px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.8); }
+    .modal-card h3 { color: #38bdf8; margin-bottom: 6px; font-size: 18px; }
+    .modal-card p { font-size: 12px; color: #cbd5e1; margin-bottom: 12px; line-height: 1.45; }
+    .choice-btn { width: 100%; border: none; border-radius: 10px; padding: 11px; font-weight: 800; font-size: 13px; cursor: pointer; margin-bottom: 9px; }
+    .choice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ad-bonus { background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; }
+    .btn-free-coin { background: linear-gradient(135deg, #eab308, #f59e0b); color: #0f172a; }
+    .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; }
+    .btn-close { background: #334155; color: #fff; }
+    .upgrade-row { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; text-align: left; }
+    .upgrade-row div strong { font-size: 13px; color: #facc15; display: block; }
+    .upgrade-row div span { font-size: 11px; color: #94a3b8; }
+    .input-box { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; margin-bottom: 10px; }
+    .toast { position: fixed; top: 120px; left: 50%; transform: translateX(-50%); background: #facc15; color: #0f172a; padding: 7px 16px; border-radius: 20px; font-weight: 800; font-size: 12px; z-index: 60; display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <div class="top-bar">
+    <div class="bal-box box-coin">
+      <div class="box-label">🪙 Free Coins Box</div>
+      <div class="box-val-coin" id="free-coins-val">0 Coins</div>
+      <div class="box-sub">Squad: <strong id="squad-size" style="color:#38bdf8;">5</strong> | Gun Lv.<strong id="gun-lvl-hud">1</strong></div>
+    </div>
+    <div class="bal-box box-cash">
+      <div class="box-label">💵 Claimed Bonus Box</div>
+      <div class="box-val-cash" id="bonus-cash-val">0.00 ৳ ($0.000)</div>
+      <div class="box-sub">Rew Ads: <strong id="daily-rew-val" style="color:#facc15;">0/10</strong> | Break: <strong id="daily-brk-val">0/10</strong></div>
+    </div>
+  </div>
+
+  <div class="hud-left-btn"><button class="mini-btn btn-upgrade" onclick="openUpgradeModal()">⬆️ Upgrade Hero</button></div>
+  <div class="hud-right-btn"><button class="mini-btn btn-withdraw" onclick="openWalletModal()">🏦 Withdraw</button></div>
+
+  <div class="lvl-strip">
+    <div class="lvl-text">LVL <span id="lvl-num">1</span> • <span id="lvl-timer">65s</span></div>
+    <div class="bar-bg"><div class="bar-fill" id="lvl-bar"></div></div>
+  </div>
+
+  <div class="drag-hint">⬅️ HOLD & SLIDE TO SURVIVE ➡️</div>
+
+  <div class="modal-bg" id="level-modal">
+    <div class="modal-card">
+      <h3 id="lvl-modal-title">🎉 LEVEL 1 CLEARED!</h3>
+      <p id="lvl-modal-desc">Wave Survived! Choose your level reward:</p>
+      <button class="choice-btn btn-ad-bonus" id="opt-claim-bonus" onclick="claimBonusWithAd()">🎬 Claim 0.03 ৳ (৩ পয়সা) Bonus</button>
+      <button class="choice-btn btn-free-coin" onclick="claimFreeCoins()">🪙 Free 15 Coins (Next Level)</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="gameover-modal">
+    <div class="modal-card" style="border-color:#ef4444;">
+      <h3 style="color:#ef4444;">💀 SQUAD WIPED OUT!</h3>
+      <p>Zombies overwhelmed your team! Upgrade your soldiers with Free Coins and try again.</p>
+      <button class="choice-btn btn-upgrade" onclick="closeGameOverAndUpgrade()">⬆️ Upgrade Hero Now</button>
+      <button class="choice-btn btn-danger" onclick="retryCurrentLevel()">🔄 Retry Level</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="upgrade-modal">
+    <div class="modal-card">
+      <h3>⬆️ Character & Squad Upgrade</h3>
+      <p>Levels get harder! Spend <strong>Free Coins</strong> to survive longer.</p>
+      <div class="upgrade-row">
+        <div><strong>🪖 Starting Squad (+2 Soldiers)</strong><span>Current Base: <b id="upg-squad-cur">5</b> Soldiers</span></div>
+        <button class="mini-btn btn-upgrade" id="btn-upg-squad" onclick="buySquadUpgrade()">30 Coins</button>
+      </div>
+      <div class="upgrade-row">
+        <div><strong>🔫 Weapon Firepower & Armor</strong><span>Current Gun: <b>Lv.<span id="upg-gun-cur">1</span></b></span></div>
+        <button class="mini-btn btn-upgrade" id="btn-upg-gun" onclick="buyWeaponUpgrade()">45 Coins</button>
+      </div>
+      <button class="choice-btn btn-close" onclick="closeUpgradeModal()">Back to Battle</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="wallet-modal">
+    <div class="modal-card">
+      <h3>🏦 bKash Withdrawal</h3>
+      <p>
+        Rate: <strong>$1.00 = 100 ৳</strong> | Min Withdraw: <strong>$2.00 (200 ৳)</strong><br/>
+        Claimed Bonus Balance: <strong style="color:#22c55e;" id="modal-cash-bal">0.00 ৳ ($0.000)</strong><br/>
+        <span id="withdraw-status-msg" style="font-size:11px; color:#facc15;"></span>
+      </p>
+      <input type="tel" id="bkash-input" class="input-box" placeholder="Enter 11-digit bKash Number (01XXXXXXXXX)" maxlength="11" />
+      <button class="choice-btn btn-ad-bonus" id="btn-confirm-withdraw" onclick="submitWithdraw()">Confirm bKash Withdraw</button>
+      <button class="choice-btn btn-close" onclick="closeWalletModal()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : { id: 'device_user_01', first_name: 'Player' };
+    const deviceKey = navigator.userAgent.length + '_' + screen.width + 'x' + screen.height;
+    const STORAGE_KEY = 'zshooter_prod_10380076_' + tgUser.id + '_' + deviceKey;
+
+    const MAX_DAILY_REWARD_ADS = 10, MAX_DAILY_NORMAL_ADS = 10, BONUS_PER_AD_BDT = 0.03, FREE_COINS_PER_LVL = 15;
+    const STRICT_AD_GAP_MS = 60 * 1000, BDT_PER_USD = 100, MIN_WITHDRAW_BDT = 200.00, DAY_MS = 24 * 60 * 60 * 1000;
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      level: 1, freeCoins: 0, bonusBdt: 0.00, dailyRewardAds: 0, dailyNormalAds: 0,
+      dayStartTime: Date.now(), lastAdTime: 0, baseSquadLevel: 0, weaponLevel: 1
+    };
+
+    function getLevelDurationSeconds(lvl) { return 65 + (lvl - 1) * 3; }
+    function saveState() {
+      if (Date.now() - state.dayStartTime >= DAY_MS) { state.dailyRewardAds = 0; state.dailyNormalAds = 0; state.dayStartTime = Date.now(); }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateHUD();
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3000);
+    }
+    function updateHUD() {
+      const usd = (state.bonusBdt / BDT_PER_USD).toFixed(3);
+      document.getElementById('free-coins-val').innerText = state.freeCoins.toLocaleString() + ' Coins';
+      document.getElementById('bonus-cash-val').innerText = `${state.bonusBdt.toFixed(2)} ৳ ($${usd})`;
+      document.getElementById('modal-cash-bal').innerText = `${state.bonusBdt.toFixed(2)} ৳ ($${usd})`;
+      document.getElementById('daily-rew-val').innerText = `${state.dailyRewardAds}/${MAX_DAILY_REWARD_ADS}`;
+      document.getElementById('daily-brk-val').innerText = `${state.dailyNormalAds}/${MAX_DAILY_NORMAL_ADS}`;
+      document.getElementById('lvl-num').innerText = state.level.toLocaleString();
+      document.getElementById('gun-lvl-hud').innerText = state.weaponLevel;
+
+      const squadCost = 30 + state.baseSquadLevel * 15, gunCost = 45 + (state.weaponLevel - 1) * 25;
+      document.getElementById('upg-squad-cur').innerText = 5 + state.baseSquadLevel * 2;
+      document.getElementById('upg-gun-cur').innerText = state.weaponLevel;
+      document.getElementById('btn-upg-squad').innerText = `${squadCost} Coins`;
+      document.getElementById('btn-upg-gun').innerText = `${gunCost} Coins`;
+
+      const btnWithdraw = document.getElementById('btn-confirm-withdraw'), statusMsg = document.getElementById('withdraw-status-msg');
+      if (state.bonusBdt >= MIN_WITHDRAW_BDT) { btnWithdraw.disabled = false; statusMsg.innerText = '✅ Eligible for $2.00+ bKash Payout!'; }
+      else { btnWithdraw.disabled = true; statusMsg.innerText = `🔒 Need ${(MIN_WITHDRAW_BDT - state.bonusBdt).toFixed(2)} ৳ more for $2.00 (200 ৳)`; }
+    }
+    saveState();
+
+    function triggerNormalBreakAd() {
+      saveState();
+      if (state.dailyNormalAds < MAX_DAILY_NORMAL_ADS && (Date.now() - state.lastAdTime) >= STRICT_AD_GAP_MS) {
+        state.dailyNormalAds += 1; state.lastAdTime = Date.now(); saveState();
+        if (typeof window.show_10380076 === 'function') {
+          window.show_10380076({ type: 'inApp', ymid: String(tgUser.id), inAppSettings: { frequency: 1, capping: 0.017, interval: 60, timeout: 0, everyPage: false } }).catch(() => {});
+        }
+      }
+    }
+
+    function openUpgradeModal() { updateHUD(); document.getElementById('upgrade-modal').style.display = 'flex'; }
+    function closeUpgradeModal() { document.getElementById('upgrade-modal').style.display = 'none'; }
+    function buySquadUpgrade() {
+      const cost = 30 + state.baseSquadLevel * 15;
+      if (state.freeCoins < cost) return showToast(`Need ${cost} Free Coins!`);
+      state.freeCoins -= cost; state.baseSquadLevel += 1; squadCount += 2; rebuildSquadMeshes(); saveState();
+      showToast('🪖 Squad Upgraded (+2 Soldiers)!');
+    }
+    function buyWeaponUpgrade() {
+      const cost = 45 + (state.weaponLevel - 1) * 25;
+      if (state.freeCoins < cost) return showToast(`Need ${cost} Free Coins!`);
+      state.freeCoins -= cost; state.weaponLevel += 1; rebuildSquadMeshes(); saveState();
+      showToast(`🔫 Weapon Upgraded to Level ${state.weaponLevel}!`);
+    }
+
+    function onPlayerDeath() { levelActive = false; triggerNormalBreakAd(); document.getElementById('gameover-modal').style.display = 'flex'; }
+    function closeGameOverAndUpgrade() { document.getElementById('gameover-modal').style.display = 'none'; openUpgradeModal(); spawnLevelWave(); }
+    function retryCurrentLevel() { document.getElementById('gameover-modal').style.display = 'none'; spawnLevelWave(); }
+
+    function onLevelSurvived() {
+      levelActive = false; triggerNormalBreakAd();
+      document.getElementById('lvl-modal-title').innerText = `🎉 LEVEL ${state.level} CLEARED!`;
+      document.getElementById('lvl-modal-desc').innerText = `Survived ${getLevelDurationSeconds(state.level)}s wave! Choose reward:`;
+      const btnBonus = document.getElementById('opt-claim-bonus');
+      if (state.dailyRewardAds >= MAX_DAILY_REWARD_ADS) { btnBonus.disabled = true; btnBonus.innerText = `✅ Daily 10/10 Bonus Ads Done`; }
+      else { btnBonus.disabled = false; btnBonus.innerText = `🎬 Claim 0.03 ৳ (৩ পয়সা) Bonus (${state.dailyRewardAds}/10)`; }
+      document.getElementById('level-modal').style.display = 'flex';
+    }
+
+    function claimBonusWithAd() {
+      saveState();
+      if (state.dailyRewardAds >= MAX_DAILY_REWARD_ADS) return showToast('Daily 10 bonus ads completed!');
+      const btnBonus = document.getElementById('opt-claim-bonus'); btnBonus.disabled = true; btnBonus.innerText = 'Loading Ad...';
+      if (typeof window.show_10380076 === 'function') {
+        window.show_10380076({ ymid: String(tgUser.id) }).then(() => finalizeBonusClaim()).catch(() => {
+          showToast('Ad closed early!'); btnBonus.disabled = false; btnBonus.innerText = `🎬 Claim 0.03 ৳ (৩ পয়সা) Bonus (${state.dailyRewardAds}/10)`;
+        });
+      } else { setTimeout(finalizeBonusClaim, 1500); }
+    }
+
+    function finalizeBonusClaim() {
+      state.dailyRewardAds += 1; state.lastAdTime = Date.now();
+      state.bonusBdt = +(state.bonusBdt + BONUS_PER_AD_BDT).toFixed(2); state.level += 1; saveState();
+      document.getElementById('level-modal').style.display = 'none';
+      showToast(`✅ +0.03 ৳ (৩ পয়সা) Added! (${state.dailyRewardAds}/10)`); spawnLevelWave();
+    }
+
+    function claimFreeCoins() {
+      state.freeCoins += FREE_COINS_PER_LVL; state.level += 1; saveState();
+      document.getElementById('level-modal').style.display = 'none';
+      showToast(`🪙 +15 Free Coins Added!`); spawnLevelWave();
+    }
+
+    function openWalletModal() { updateHUD(); document.getElementById('wallet-modal').style.display = 'flex'; }
+    function closeWalletModal() { document.getElementById('wallet-modal').style.display = 'none'; }
+    async function submitWithdraw() {
+      const bkash = document.getElementById('bkash-input').value.trim();
+      if (state.bonusBdt < MIN_WITHDRAW_BDT) return showToast('Withdraw unlocks only at $2.00 (200 ৳)!');
+      if (!/^01[3-9]\d{8}$/.test(bkash)) return showToast('Enter a valid 11-digit bKash number!');
+      const amountBdt = state.bonusBdt, amountUsd = (amountBdt / BDT_PER_USD).toFixed(2);
+      state.bonusBdt = 0; saveState(); closeWalletModal();
+      showToast(`✅ ${amountBdt.toFixed(2)} ৳ ($${amountUsd}) bKash request sent!`);
+      try { await fetch('/api/withdraw', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ telegram_id: tgUser.id, bkash_number: bkash, amount_bdt: amountBdt, amount_usd: amountUsd }) }); } catch (e) {}
+    }
+
+    const canvas = document.getElementById('game-canvas'), scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0ea5e9); scene.fog = new THREE.Fog(0x0ea5e9, 45, 135);
+    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(0, 12.5, 15.5); camera.lookAt(0, 0.5, -14);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.2); sun.position.set(18, 38, 22); scene.add(sun);
+
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(320, 400), new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.25 }));
+    water.rotation.x = -Math.PI / 2; water.position.y = -1.6; scene.add(water);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(11, 1, 260), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 }));
+    bridge.position.set(0, -0.5, -100); scene.add(bridge);
+
+    const roadProps = [];
+    for (let z = 12; z > -180; z -= 8) {
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 3.6), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      stripe.position.set(0, 0.03, z); scene.add(stripe); roadProps.push(stripe);
+      const postL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.2, 0.6), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 })); postL.position.set(-5.4, 0.6, z);
+      const postR = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.2, 0.6), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 })); postR.position.set(5.4, 0.6, z);
+      scene.add(postL, postR); roadProps.push(postL, postR);
+    }
+
+    const squadGroup = new THREE.Group(); scene.add(squadGroup);
+    let squadCount = 5 + state.baseSquadLevel * 2, squadX = 0;
+
+    function getArmorColor(wLvl) { return wLvl >= 5 ? 0xf59e0b : wLvl >= 3 ? 0x7c3aed : wLvl >= 2 ? 0x0284c7 : 0x1d4ed8; }
+    function createTacticalSoldier() {
+      const g = new THREE.Group(), armor = new THREE.MeshStandardMaterial({ color: getArmorColor(state.weaponLevel) });
+      const skin = new THREE.MeshStandardMaterial({ color: 0xfde68a }), dark = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.45, 0.16), dark); legL.position.set(-0.12, 0.22, 0);
+      const legR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.45, 0.16), dark); legR.position.set(0.12, 0.22, 0);
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.55, 0.26), armor); torso.position.y = 0.72;
+      const pack = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.4, 0.16), dark); pack.position.set(0, 0.75, 0.18);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 10), skin); head.position.y = 1.16;
+      const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 10, 0, Math.PI*2, 0, Math.PI/2), armor); helmet.position.y = 1.19;
+      const gun = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.65), dark); gun.position.set(0.22, 0.78, -0.28);
+      g.add(legL, legR, torso, pack, head, helmet, gun); g.userData = { legL, legR, phase: Math.random() * Math.PI * 2 };
+      return g;
+    }
+
+    function rebuildSquadMeshes() {
+      while (squadGroup.children.length) squadGroup.remove(squadGroup.children[0]);
+      const visible = Math.min(squadCount, 36);
+      for (let i = 0; i < visible; i++) {
+        const s = createTacticalSoldier(), angle = i * 0.75, r = Math.sqrt(i) * 0.44;
+        s.position.set(Math.cos(angle) * r, 0, Math.sin(angle) * r); squadGroup.add(s);
+      }
+      document.getElementById('squad-size').innerText = squadCount;
+    }
+
+    function createZombieMesh(maxHp, isBoss) {
+      const g = new THREE.Group(), scale = isBoss ? 2.4 : 1.0, zSkin = new THREE.MeshStandardMaterial({ color: isBoss ? 0x991b1b : 0x4d7c0f });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.48 * scale, 0.7 * scale, 0.3 * scale), zSkin); body.position.y = 0.65 * scale;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.36 * scale, 0.36 * scale, 0.36 * scale), zSkin); head.position.y = 1.18 * scale;
+      const armL = new THREE.Mesh(new THREE.BoxGeometry(0.14 * scale, 0.14 * scale, 0.55 * scale), zSkin); armL.position.set(-0.32 * scale, 0.85 * scale, 0.25 * scale);
+      const armR = new THREE.Mesh(new THREE.BoxGeometry(0.14 * scale, 0.14 * scale, 0.55 * scale), zSkin); armR.position.set(0.32 * scale, 0.85 * scale, 0.25 * scale);
+      const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(1.1 * scale, 0.16 * scale), new THREE.MeshBasicMaterial({ color: 0x000000 })); hpBg.position.y = 1.65 * scale;
+      const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(1.04 * scale, 0.11 * scale), new THREE.MeshBasicMaterial({ color: isBoss ? 0xfacc15 : 0xef4444 })); hpFill.position.set(0, 1.65 * scale, 0.01);
+      g.add(body, head, armL, armR, hpBg, hpFill); g.userData = { hpFill, maxHp };
+      return g;
+    }
+
+    let gates = [], zombies = [], bullets = [], levelActive = true, levelStartTime = Date.now(), lastWaveSpawn = 0;
+
+    function spawnLevelWave() {
+      gates.forEach(g => scene.remove(g.mesh)); zombies.forEach(z => scene.remove(z.mesh)); bullets.forEach(b => scene.remove(b));
+      gates = []; zombies = []; bullets = []; levelActive = true; levelStartTime = Date.now(); lastWaveSpawn = 0;
+      squadCount = 5 + state.baseSquadLevel * 2; rebuildSquadMeshes();
+    }
+
+    function spawnProgressiveSubWave(elapsedSec, totalDur) {
+      const badChance = Math.min(0.65, 0.35 + state.level * 0.03), isBadL = Math.random() < badChance, penalty = Math.max(3, state.level * 2);
+      createGate(isBadL ? `-${penalty}` : '+4', -2.5, -95, isBadL ? 0xdc2626 : 0x0284c7);
+      createGate(Math.random() > 0.45 ? '+6' : '/2', 2.5, -95, Math.random() > 0.45 ? 0x16a34a : 0xdc2626);
+
+      const waveCount = 7 + Math.min(state.level * 2, 18), zombieHp = 2 + Math.floor(state.level * 1.4);
+      for (let i = 0; i < waveCount; i++) {
+        const zMesh = createZombieMesh(zombieHp, false);
+        zMesh.position.set((Math.random() - 0.5) * 8.2, 0, -100 - Math.random() * 28);
+        scene.add(zMesh); zombies.push({ mesh: zMesh, hp: zombieHp, maxHp: zombieHp, isBoss: false });
+      }
+      if (elapsedSec > totalDur - 20 && !zombies.some(z => z.isBoss)) {
+        const bossHp = 35 + state.level * 18, bossMesh = createZombieMesh(bossHp, true);
+        bossMesh.position.set(0, 0, -110); scene.add(bossMesh);
+        zombies.push({ mesh: bossMesh, hp: bossHp, maxHp: bossHp, isBoss: true });
+      }
+    }
+
+    function createGate(label, x, z, colorHex) {
+      const cvs = document.createElement('canvas'); cvs.width = 128; cvs.height = 128;
+      const ctx = cvs.getContext('2d'); ctx.fillStyle = '#' + colorHex.toString(16).padStart(6, '0'); ctx.globalAlpha = 0.82; ctx.fillRect(0, 0, 128, 128);
+      ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; ctx.font = 'bold 48px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, 64, 78);
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cvs), transparent: true, side: THREE.DoubleSide }));
+      mesh.position.set(x, 1.2, z); scene.add(mesh); gates.push({ mesh, label, triggered: false });
+    }
+
+    let dragging = false, lastX = 0;
+    window.addEventListener('touchstart', (e) => { dragging = true; lastX = e.touches[0].clientX; });
+    window.addEventListener('touchmove', (e) => { if (dragging) { squadX = Math.max(-3.8, Math.min(3.8, squadX + (e.touches[0].clientX - lastX) * 0.026)); lastX = e.touches[0].clientX; } });
+    window.addEventListener('touchend', () => dragging = false);
+
+    setInterval(() => {
+      if (!levelActive || squadCount <= 0) return;
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.15, 6, 6), new THREE.MeshBasicMaterial({ color: state.weaponLevel >= 3 ? 0x38bdf8 : 0xfacc15 }));
+      b.position.set(squadX + (Math.random() - 0.5) * 1.1, 0.85, 1.5); scene.add(b); bullets.push(b);
+    }, Math.max(85, 175 - state.weaponLevel * 15));
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (levelActive) {
+        const now = Date.now(), totalDur = getLevelDurationSeconds(state.level), elapsedSec = (now - levelStartTime) / 1000;
+        document.getElementById('lvl-timer').innerText = Math.max(0, Math.ceil(totalDur - elapsedSec)) + 's';
+        document.getElementById('lvl-bar').style.width = Math.min(100, (elapsedSec / totalDur) * 100) + '%';
+
+        const runSpeed = 0.42;
+        roadProps.forEach(p => { p.position.z += runSpeed; if (p.position.z > 16) p.position.z -= 192; });
+        squadGroup.children.forEach(s => { const sw = Math.sin(now * 0.018 + s.userData.phase) * 0.35; s.userData.legL.rotation.x = sw; s.userData.legR.rotation.x = -sw; });
+
+        if (now - lastWaveSpawn > 9000 && elapsedSec < totalDur - 6) { lastWaveSpawn = now; spawnProgressiveSubWave(elapsedSec, totalDur); }
+        squadGroup.position.x += (squadX - squadGroup.position.x) * 0.22;
+
+        for (let i = gates.length - 1; i >= 0; i--) {
+          const g = gates[i]; g.mesh.position.z += runSpeed;
+          if (!g.triggered && Math.abs(g.mesh.position.z - 2) < 1.0 && Math.abs(g.mesh.position.x - squadX) < 2.2) {
+            g.triggered = true; g.mesh.visible = false;
+            if (g.label.startsWith('+')) squadCount += parseInt(g.label.slice(1));
+            else if (g.label.startsWith('-')) squadCount -= parseInt(g.label.slice(1));
+            else if (g.label === '/2') squadCount = Math.floor(squadCount / 2);
+            if (squadCount <= 0) { squadCount = 0; rebuildSquadMeshes(); return onPlayerDeath(); }
+            rebuildSquadMeshes();
+          }
+          if (g.mesh.position.z > 14) { scene.remove(g.mesh); gates.splice(i, 1); }
+        }
+
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          bullets[i].position.z -= 1.1; if (bullets[i].position.z < -115) { scene.remove(bullets[i]); bullets.splice(i, 1); }
+        }
+
+        const zSpeed = 0.26 + Math.min(state.level * 0.012, 0.18);
+        for (let i = zombies.length - 1; i >= 0; i--) {
+          const z = zombies[i]; z.mesh.position.z += z.isBoss ? zSpeed * 0.72 : zSpeed;
+          for (let j = bullets.length - 1; j >= 0; j--) {
+            if (z.mesh.position.distanceTo(bullets[j].position) < (z.isBoss ? 2.0 : 0.95)) {
+              z.hp -= state.weaponLevel; scene.remove(bullets[j]); bullets.splice(j, 1);
+              z.mesh.userData.hpFill.scale.x = Math.max(0.01, Math.max(0, z.hp / z.maxHp));
+              if (z.hp <= 0) { scene.remove(z.mesh); zombies.splice(i, 1); break; }
+            }
+          }
+          if (z && z.mesh && z.mesh.position.z >= 1.2) {
+            squadCount -= (z.isBoss ? 10 : 2); scene.remove(z.mesh); zombies.splice(i, 1);
+            if (squadCount <= 0) { squadCount = 0; rebuildSquadMeshes(); return onPlayerDeath(); }
+            rebuildSquadMeshes();
+          }
+        }
+        if (elapsedSec >= totalDur) onLevelSurvived();
+      }
+      renderer.render(scene, camera);
+    }
+
+    spawnLevelWave(); animate();
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+  </script>
+</body>
+</html>
