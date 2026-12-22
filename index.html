@@ -212,8 +212,8 @@
       saveState();
       if (state.dailyRewardAds >= MAX_DAILY_REWARD_ADS) return showToast('Daily 10 bonus ads completed!');
       const btnBonus = document.getElementById('opt-claim-bonus'); btnBonus.disabled = true; btnBonus.innerText = 'Loading Ad...';
-      if (typeof window.show_12540098 === 'function') {
-        window.show_12540098({ ymid: String(tgUser.id) }).then(() => finalizeBonusClaim()).catch(() => {
+      if (typeof window.show_12540099 === 'function') {
+        window.show_12540099({ ymid: String(tgUser.id) }).then(() => finalizeBonusClaim()).catch(() => {
           showToast('Ad closed early!'); btnBonus.disabled = false; btnBonus.innerText = `🎬 Claim 0.05 ৳ (৫ পয়সা / 5 Gems) Bonus (${state.dailyRewardAds}/10)`;
         });
       } else { setTimeout(finalizeBonusClaim, 1500); }
