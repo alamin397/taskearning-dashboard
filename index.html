@@ -317,7 +317,7 @@
     }
 
     function spawnProgressiveSubWave(elapsedSec, totalDur) {
-      const badChance = 0.22, isBadL = Math.random() < badChance, penalty = Math.max(1, Math.min(3, state.level));
+      const badChance = 0.0, isBadL = Math.random() < badChance, penalty = Math.max(1, Math.min(3, state.level));
       createGate(isBadL ? `-${penalty}` : '+4', -2.5, -95, isBadL ? 0xdc2626 : 0x0284c7);
       createGate(Math.random() > 0.45 ? '+6' : '/2', 2.5, -95, Math.random() > 0.45 ? 0x16a34a : 0xdc2626);
 
@@ -328,7 +328,7 @@
         scene.add(zMesh); zombies.push({ mesh: zMesh, hp: zombieHp, maxHp: zombieHp, isBoss: false });
       }
       if (elapsedSec > totalDur - 20 && !zombies.some(z => z.isBoss)) {
-        const bossHp = 18 + state.level * 6, bossMesh = createZombieMesh(bossHp, true);
+        const bossHp = 5 + state.level, bossMesh = createZombieMesh(bossHp, true);
         bossMesh.position.set(0, 0, -110); scene.add(bossMesh);
         zombies.push({ mesh: bossMesh, hp: bossHp, maxHp: bossHp, isBoss: true });
       }
@@ -374,7 +374,7 @@
             if (g.label.startsWith('+')) squadCount += parseInt(g.label.slice(1));
             else if (g.label.startsWith('-')) squadCount -= parseInt(g.label.slice(1));
             else if (g.label === '/2') squadCount = Math.floor(squadCount / 2);
-            if (squadCount <= 0) { squadCount = 0; rebuildSquadMeshes(); return onPlayerDeath(); }
+            if (squadCount < 3) squadCount = 3; rebuildSquadMeshes();
             rebuildSquadMeshes();
           }
           if (g.mesh.position.z > 14) { scene.remove(g.mesh); gates.splice(i, 1); }
@@ -384,7 +384,7 @@
           bullets[i].position.z -= 1.1; if (bullets[i].position.z < -115) { scene.remove(bullets[i]); bullets.splice(i, 1); }
         }
 
-        const zSpeed = 0.26 + Math.min(state.level * 0.012, 0.18);
+        const zSpeed = 0.14;
         for (let i = zombies.length - 1; i >= 0; i--) {
           const z = zombies[i]; z.mesh.position.z += z.isBoss ? zSpeed * 0.72 : zSpeed;
           for (let j = bullets.length - 1; j >= 0; j--) {
@@ -396,7 +396,7 @@
           }
           if (z && z.mesh && z.mesh.position.z >= 1.2) {
             squadCount -= (z.isBoss ? 10 : 2); scene.remove(z.mesh); zombies.splice(i, 1);
-            if (squadCount <= 0) { squadCount = 0; rebuildSquadMeshes(); return onPlayerDeath(); }
+            if (squadCount < 3) squadCount = 3; rebuildSquadMeshes();
             rebuildSquadMeshes();
           }
         }
