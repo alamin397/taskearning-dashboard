@@ -6,7 +6,7 @@
   <title>Last Combat: Z Shooter 3D</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src='//whephiwums.com/sdk.js' data-zone='12540099' data-sdk='show_12540099'></script><script src='//niphaumeenses.net/sdk.js' data-zone='12540098' data-sdk='show_12540098'></script>
+  <script src='//whephiwums.com/sdk.js' data-zone='12540099' data-sdk='show_12540099'></script><script src='//libtl.com; s/sdk.js' data-zone='12540098' data-sdk='show_12540098'></script>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -78,7 +78,7 @@
     <div class="modal-card">
       <h3 id="lvl-modal-title">🎉 LEVEL 1 CLEARED!</h3>
       <p id="lvl-modal-desc">Wave Survived! Choose your level reward:</p>
-      <button class="choice-btn btn-ad-bonus" id="opt-claim-bonus" onclick="claimBonusWithAd()">🎬 Claim 0.05 ৳ (৫ পয়সা / 5 Gems) Bonus</button>
+      <button class="choice-btn btn-ad-bonus" id="opt-claim-bonus" onclick="claimBonusWithAd()">🎬 Claim 5 Gems</button>
       <button class="choice-btn btn-free-coin" onclick="claimFreeCoins()">🪙 Free 15 Coins (Next Level)</button>
     </div>
   </div>
@@ -204,7 +204,7 @@
       document.getElementById('lvl-modal-desc').innerText = `Survived ${getLevelDurationSeconds(state.level)}s wave! Choose reward:`;
       const btnBonus = document.getElementById('opt-claim-bonus');
       if (state.dailyRewardAds >= MAX_DAILY_REWARD_ADS) { btnBonus.disabled = true; btnBonus.innerText = `✅ Daily 10/10 Bonus Ads Done`; }
-      else { btnBonus.disabled = false; btnBonus.innerText = `🎬 Claim 0.05 ৳ (৫ পয়সা / 5 Gems) Bonus (${state.dailyRewardAds}/10)`; }
+      else { btnBonus.disabled = false; btnBonus.innerText = `🎬 Claim 5 Gems (${state.dailyRewardAds}/10)`; }
       document.getElementById('level-modal').style.display = 'flex';
     }
 
@@ -214,7 +214,7 @@
       const btnBonus = document.getElementById('opt-claim-bonus'); btnBonus.disabled = true; btnBonus.innerText = 'Loading Ad...';
       if (typeof window.show_12540099 === 'function') {
         window.show_12540099({ ymid: String(tgUser.id) }).then(() => finalizeBonusClaim()).catch(() => {
-          showToast('Ad closed early!'); btnBonus.disabled = false; btnBonus.innerText = `🎬 Claim 0.05 ৳ (৫ পয়সা / 5 Gems) Bonus (${state.dailyRewardAds}/10)`;
+          showToast('Ad closed early!'); btnBonus.disabled = false; btnBonus.innerText = `🎬 Claim 5 Gems (${state.dailyRewardAds}/10)`;
         });
       } else { showToast("Ad loading, please try again!"); btnBonus.disabled = false; }
     }
