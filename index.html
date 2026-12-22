@@ -137,7 +137,7 @@
       dayStartTime: Date.now(), lastAdTime: 0, baseSquadLevel: 0, weaponLevel: 1
     };
 
-    function getLevelDurationSeconds(lvl) { return 100 + ((lvl - 1) * 2); }
+    function getLevelDurationSeconds(lvl) { const k = (lvl - 1) % 10; return Math.min(60 + ((k * (k + 5)) / 2), 300); }
     function saveState() {
       if (Date.now() - state.dayStartTime >= DAY_MS) { state.dailyRewardAds = 0; state.dailyNormalAds = 0; state.dayStartTime = Date.now(); }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -400,7 +400,7 @@
             rebuildSquadMeshes();
           }
         }
-        if (elapsedSec >= totalDur) onLevelSurvived();
+        if (elapsedSec >= totalDur) { triggerNormalBreakAd(); onLevelSurvived(); }
       }
       renderer.render(scene, camera);
     }
