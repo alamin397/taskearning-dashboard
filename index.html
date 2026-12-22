@@ -150,8 +150,8 @@
     function updateHUD() {
       const usd = (state.bonusBdt / BDT_PER_USD).toFixed(3);
       document.getElementById('free-coins-val').innerText = state.freeCoins.toLocaleString() + ' Coins';
-      document.getElementById('bonus-cash-val').innerText = `${state.bonusBdt.toFixed(2)} ৳ ($${usd})`;
-      document.getElementById('modal-cash-bal').innerText = `${state.bonusBdt.toFixed(2)} ৳ ($${usd})`;
+      document.getElementById('bonus-cash-val').innerText = `${Math.round(state.bonusBdt * 100)} Gems • ${state.bonusBdt.toFixed(2)} ৳ ($${usd})`;
+      document.getElementById('modal-cash-bal').innerText = `${Math.round(state.bonusBdt * 100)} Gems • ${state.bonusBdt.toFixed(2)} ৳ ($${usd})`;
       document.getElementById('daily-rew-val').innerText = `${state.dailyRewardAds}/${MAX_DAILY_REWARD_ADS}`;
       document.getElementById('daily-brk-val').innerText = `${state.dailyNormalAds}/${MAX_DAILY_NORMAL_ADS}`;
       document.getElementById('lvl-num').innerText = state.level.toLocaleString();
@@ -249,7 +249,7 @@
     const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 160);
     camera.position.set(0, 12.5, 15.5); camera.lookAt(0, 0.5, -14);
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); renderer.shadowMap.enabled = true;
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.8));
     const sun = new THREE.DirectionalLight(0xfffbeb, 1.2); sun.position.set(18, 38, 22); scene.add(sun);
