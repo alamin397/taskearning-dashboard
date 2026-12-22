@@ -6,7 +6,7 @@
   <title>Last Combat: Z Shooter 3D</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="//libtl.com/sdk.js" data-zone="12540098" data-sdk="show_12540098"></script><script src="//libtl.com/sdk.js" data-zone="12540099" data-sdk="show_12540099"></script>
+<script src="//libtl.com/sdk.js" data-zone="12540098" data-sdk="show_12540098"></script>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -173,8 +173,8 @@
       saveState();
       if (state.dailyNormalAds < MAX_DAILY_NORMAL_ADS && (Date.now() - state.lastAdTime) >= getDynamicAdGapMs(state.dailyNormalAds)) {
         state.dailyNormalAds += 1; state.lastAdTime = Date.now(); saveState();
-        if (typeof window.show_12540099 === 'function') {
-          window.show_12540099({ type: 'inApp', ymid: String(tgUser.id), inAppSettings: { frequency: 1, capping: 0.017, interval: 60, timeout: 0, everyPage: false } }).catch(() => {});
+        if (typeof window.show_12540098 === 'function') {
+          window.show_12540098({ type: 'inApp', ymid: String(tgUser.id), inAppSettings: { frequency: 1, capping: 0.017, interval: 60, timeout: 0, everyPage: false } }).catch(() => {});
         }
       }
     }
