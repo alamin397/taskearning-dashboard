@@ -313,11 +313,11 @@
     function spawnLevelWave() {
       gates.forEach(g => scene.remove(g.mesh)); zombies.forEach(z => scene.remove(z.mesh)); bullets.forEach(b => scene.remove(b));
       gates = []; zombies = []; bullets = []; levelActive = true; levelStartTime = Date.now(); lastWaveSpawn = 0;
-      squadCount = 5 + state.baseSquadLevel * 2; rebuildSquadMeshes();
+      squadCount = 8 + state.baseSquadLevel * 2; rebuildSquadMeshes(); const th = [{sky:0x0284c7,ground:0x15803d,road:0x334155,camY:7.5,camZ:11.5},{sky:0xd97706,ground:0xf59e0b,road:0x78350f,camY:8.5,camZ:12.5},{sky:0x38bdf8,ground:0xe2e8f0,road:0x475569,camY:7.0,camZ:10.5},{sky:0x1e1b4b,ground:0x312e81,road:0x0f172a,camY:9.0,camZ:13.0},{sky:0x991b1b,ground:0x450a0a,road:0x1c1917,camY:7.8,camZ:11.8}][(state.level - 1) % 5]; scene.background = new THREE.Color(th.sky); if(scene.fog) scene.fog.color.setHex(th.sky); water.material.color.setHex(th.ground); bridge.material.color.setHex(th.road); camera.position.set(0, th.camY, th.camZ); camera.lookAt(0, 0.5, -6);
     }
 
     function spawnProgressiveSubWave(elapsedSec, totalDur) {
-      const badChance = Math.min(0.65, 0.35 + state.level * 0.03), isBadL = Math.random() < badChance, penalty = Math.max(3, state.level * 2);
+      const badChance = 0.22, isBadL = Math.random() < badChance, penalty = Math.max(1, Math.min(3, state.level));
       createGate(isBadL ? `-${penalty}` : '+4', -2.5, -95, isBadL ? 0xdc2626 : 0x0284c7);
       createGate(Math.random() > 0.45 ? '+6' : '/2', 2.5, -95, Math.random() > 0.45 ? 0x16a34a : 0xdc2626);
 
@@ -328,7 +328,7 @@
         scene.add(zMesh); zombies.push({ mesh: zMesh, hp: zombieHp, maxHp: zombieHp, isBoss: false });
       }
       if (elapsedSec > totalDur - 20 && !zombies.some(z => z.isBoss)) {
-        const bossHp = 35 + state.level * 18, bossMesh = createZombieMesh(bossHp, true);
+        const bossHp = 18 + state.level * 6, bossMesh = createZombieMesh(bossHp, true);
         bossMesh.position.set(0, 0, -110); scene.add(bossMesh);
         zombies.push({ mesh: bossMesh, hp: bossHp, maxHp: bossHp, isBoss: true });
       }
