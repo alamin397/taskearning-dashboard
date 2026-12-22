@@ -216,7 +216,7 @@
         window.show_12540099({ ymid: String(tgUser.id) }).then(() => finalizeBonusClaim()).catch(() => {
           showToast('Ad closed early!'); btnBonus.disabled = false; btnBonus.innerText = `🎬 Claim 0.05 ৳ (৫ পয়সা / 5 Gems) Bonus (${state.dailyRewardAds}/10)`;
         });
-      } else { setTimeout(finalizeBonusClaim, 1500); }
+      } else { showToast("Ad loading, please try again!"); btnBonus.disabled = false; }
     }
 
     function finalizeBonusClaim() {
